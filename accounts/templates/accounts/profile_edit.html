@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<h1>Edit profile</h1>
+<p class="subtitle">Update how you appear to your friends.</p>
+
+<section class="card">
+    {% if form.non_field_errors %}
+        <div class="error">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% include "accounts/_field.html" with field=field %}
+        {% endfor %}
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a href="{% url 'profile' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

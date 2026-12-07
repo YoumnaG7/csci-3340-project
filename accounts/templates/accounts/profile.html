@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-head { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
+    .profile-avatar {
+        width: 80px; height: 80px; flex: none; border-radius: 50%;
+        background: var(--green-100); color: var(--green-900);
+        display: grid; place-items: center; font-size: 2rem; font-weight: 700;
+    }
+    .profile-head h1 { font-size: 1.9rem; margin: 0; }
+    .handle { color: var(--muted); margin: 0; }
+    .detail { margin: 0 0 14px; }
+    .detail dt { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--green-700); }
+    .detail dd { margin: 2px 0 0; white-space: pre-line; }
+    .detail .empty { color: var(--muted); font-style: italic; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 22px; }
+    .stat { background: var(--green-50); border-radius: 12px; padding: 16px 18px; }
+    .stat strong { display: block; font-size: 1.6rem; color: var(--green-900); line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: .85rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .danger-zone { border-color: var(--danger-line); }
+    .danger-zone p { color: var(--muted); margin: 0 0 14px; font-size: .92rem; }
+    @media (max-width: 520px) { .profile-head { flex-direction: column; align-items: flex-start; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="profile-head">
+        <div class="profile-avatar" aria-hidden="true">{{ user.username|first|upper }}</div>
+        <div>
+            <h1>{{ profile.shown_name }}</h1>
+            <p class="handle">@{{ user.username }}</p>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><strong>{{ friend_count }}</strong><span>Friends</span></div>
+        <div class="stat"><strong>{{ event_count }}</strong><span>Upcoming events</span></div>
+    </div>
+
+    <dl class="detail">
+        <dt>Major</dt>
+        <dd>{% if profile.major %}{{ profile.major }}{% else %}<span class="empty">Not added yet</span>{% endif %}</dd>
+    </dl>
+    <dl class="detail">
+        <dt>About</dt>
+        <dd>{% if profile.bio %}{{ profile.bio }}{% else %}<span class="empty">Not added yet</span>{% endif %}</dd>
+    </dl>
+    <dl class="detail">
+        <dt>Member since</dt>
+        <dd>{{ user.date_joined|date:"F j, Y" }}</dd>
+    </dl>
+
+    <div class="actions">
+        <a href="{% url 'profile_edit' %}" class="btn btn-primary">Edit profile</a>
+        <a href="{% url 'my_schedule' %}" class="btn btn-ghost">My schedule</a>
+        <a href="{% url 'friends_list' %}" class="btn btn-ghost">My friends</a>
+    </div>
+</div>
+
+<div class="card danger-zone">
+    <h2>Delete account</h2>
+    <p>Permanently removes your account, profile, friendships, events and comments. This can't be undone.</p>
+    <a href="{% url 'delete_account' %}" class="btn btn-danger-outline">Delete my account</a>
+</div>
+{% endblock %}
