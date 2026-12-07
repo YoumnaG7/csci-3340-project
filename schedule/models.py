@@ -2,11 +2,9 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-<<<<<<< HEAD
-from testApp.models import FriendRequest
-=======
-from testApp.models import friend_ids
->>>>>>> c6add014a0e1a6bbd3cb336b44ad2ac17af7bcc3
+
+from testApp.models import friend_ids   
+
 
 
 class EventQuerySet(models.QuerySet):
@@ -20,11 +18,7 @@ class EventQuerySet(models.QuerySet):
         """
         return self.filter(
             Q(owner=user)
-<<<<<<< HEAD
-            | Q(visibility=Event.FRIENDS, owner_id__in=FriendRequest.objects.accepted().filter(from_user=user).values_list("to_user", flat=True))
-=======
             | Q(visibility=Event.FRIENDS, owner_id__in=friend_ids(user))
->>>>>>> c6add014a0e1a6bbd3cb336b44ad2ac17af7bcc3
             | Q(visibility=Event.SELECTED, shared_with=user)
         ).distinct()
 

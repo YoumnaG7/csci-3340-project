@@ -5,11 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-<<<<<<< HEAD
 from testApp.models import FriendRequest
-=======
-from testApp.models import Friendship
->>>>>>> c6add014a0e1a6bbd3cb336b44ad2ac17af7bcc3
 
 from .models import Event
 

@@ -185,4 +185,3 @@ def notifications(request):
     return render(request, "testApp/notifications.html", {
         "notifications": user_notifications
     })
-
