@@ -23,4 +23,5 @@ urlpatterns = [
     path("friends/", include("testApp.urls")),
     path("", views.home, name="home"),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("schedule/", include("schedule.urls")),
 ]
