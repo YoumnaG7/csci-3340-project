@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Account{% endblock %}
+
+{% block content %}
+<h1>Delete account</h1>
+<p class="subtitle">This permanently removes everything tied to <strong>@{{ user.username }}</strong>.</p>
+
+<section class="card" style="border-color: var(--danger-line);">
+    <div class="error">
+        Your profile, friendships, friend requests, events and comments will be deleted.
+        This can't be undone.
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% include "accounts/_field.html" with field=field %}
+        {% endfor %}
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-danger">Yes, delete my account</button>
+            <a href="{% url 'profile' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
