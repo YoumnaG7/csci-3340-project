@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-card { max-width: 480px; margin: 0 auto; padding: 40px; box-shadow: 0 18px 45px -25px rgba(31, 74, 56, .3); }
+    .auth-card h1 { font-size: 2rem; margin: 10px 0; }
+    .auth-card .description { color: var(--muted); margin: 0 0 28px; }
+    .auth-link { display: block; text-align: center; margin-top: 24px; color: var(--green-700); font-size: .9rem; }
+    .auth-link:hover { text-decoration: underline; }
+    @media (max-width: 480px) { .auth-card { padding: 28px 22px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card auth-card">
+
+    <span class="eyebrow">Your campus, in sync</span>
+    <h1>Create your account</h1>
+    <p class="description">Join Sharetime to share your schedule with the friends you choose.</p>
+
+    {% if form.non_field_errors %}
+        <div class="error">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% include "accounts/_field.html" with field=field %}
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+    </form>
+
+    <a href="{% url 'login' %}" class="auth-link">Already have an account? Log in</a>
+</div>
+{% endblock %}
