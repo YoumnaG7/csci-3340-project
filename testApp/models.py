@@ -1,7 +1,7 @@
+
 from django.db import models
 from django.conf import settings
 
-# Create your models here.
 
 class FriendRequest(models.Model):
 
@@ -11,7 +11,6 @@ class FriendRequest(models.Model):
     STATUS_CHOICES = [
         (PENDING, "Pending"),
         (ACCEPTED, "Accepted"),
-
     ]
 
     sender = models.ForeignKey(
@@ -30,7 +29,6 @@ class FriendRequest(models.Model):
         max_length=10,
         choices=STATUS_CHOICES,
         default=PENDING
-
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -40,9 +38,45 @@ class FriendRequest(models.Model):
             models.UniqueConstraint(
                 fields=["sender", "receiver"],
                 name="unique_friend_request"
-
             )
         ]
 
     def __str__(self):
         return f"{self.sender} sent a friend request to {self.receiver} with status {self.status}"
+
+
+class Notification(models.Model):
+
+    FRIEND_REQUEST = "friend_request"
+    FRIEND_REQUEST_ACCEPTED = "friend_request_accepted"
+
+    NOTIFICATION_TYPES = [
+        (FRIEND_REQUEST, "New Friend Request"),
+        (FRIEND_REQUEST_ACCEPTED, "Friend Request Accepted"),
+    ]
+
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications"
+    )
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="triggered_notifications"
+    )
+
+    notification_type = models.CharField(
+        max_length=30,
+        choices=NOTIFICATION_TYPES
+    )
+
+    is_read = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Notification for {self.recipient}: {self.notification_type}"
