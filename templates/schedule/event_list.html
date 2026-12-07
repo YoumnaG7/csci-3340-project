@@ -260,7 +260,7 @@
                 <h3>Nothing upcoming</h3>
                 {% if show_owner %}
                     <p>When your friends share events with you, they'll show up here.</p>
-                    <a href="{% url 'friends' %}" class="btn btn-ghost">Find friends</a>
+                    <a href="{% url 'friends_list' %}" class="btn btn-ghost">Find friends</a>
                 {% else %}
                     <p>Add your classes and plans to get your week started.</p>
                     <a href="{% url 'event_create' %}" class="btn btn-primary">Add an event</a>
