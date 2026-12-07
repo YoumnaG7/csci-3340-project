@@ -203,8 +203,7 @@
 </head>
 <body>
 
-{% url 'my_schedule' as p_mine %}{% url 'feed' as p_feed %}{% url 'friends' as p_friends %}
-<header class="site-header">
+{% url 'my_schedule' as p_mine %}{% url 'feed' as p_feed %}{% url 'friends_list' as p_friends %}<header class="site-header">
     <div class="wrap header-inner">
         <a href="{{ p_mine }}" class="brand" aria-label="Sharetime home">
             <span class="brand-mark" aria-hidden="true">S</span> sharetime
@@ -260,7 +259,7 @@
                 <h3>Nothing upcoming</h3>
                 {% if show_owner %}
                     <p>When your friends share events with you, they'll show up here.</p>
-                    <a href="{% url 'friends' %}" class="btn btn-ghost">Find friends</a>
+                    <a href="{% url 'friends_list' %}" class="btn btn-ghost">Find friends</a>
                 {% else %}
                     <p>Add your classes and plans to get your week started.</p>
                     <a href="{% url 'event_create' %}" class="btn btn-primary">Add an event</a>
@@ -275,7 +274,7 @@
         <span>&copy; 2026 Sharetime. Made for campus life.</span>
         <nav class="footer-links" aria-label="Footer">
             <a href="{% url 'my_schedule' %}">Schedule</a>
-            <a href="{% url 'friends' %}">Friends</a>
+            <a href="{% url 'friends_list' %}">Friends</a>
         </nav>
     </div>
 </footer>

@@ -1,23 +1,32 @@
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-#from friends.models import friend_ids
+from testApp.models import friend_ids
 
 
 class EventQuerySet(models.QuerySet):
     def visible_to(self, user):
         """
-        THE visibility rule. Use this everywhere events (or their comments)
-        are shown to someone. An event is visible if the user:
+        An event is visible if the user:
           - owns it, or
           - is an accepted friend of the owner and visibility == 'friends', or
-          - was picked in `shared_with` and visibility == 'selected'
+          - was picked in shared_with and visibility == 'selected'
         """
+
+        accepted_friend_ids = friend_ids(user)
+
         return self.filter(
             Q(owner=user)
-         #   | Q(visibility=Event.FRIENDS, owner_id__in=friend_ids(user))
-            | Q(visibility=Event.SELECTED, shared_with=user)
+            | Q(
+                visibility=Event.FRIENDS,
+                owner_id__in=accepted_friend_ids
+            )
+            | Q(
+                visibility=Event.SELECTED,
+                shared_with=user
+            )
         ).distinct()
 
 
@@ -25,20 +34,36 @@ class Event(models.Model):
     PRIVATE = "private"
     FRIENDS = "friends"
     SELECTED = "selected"
+
     VISIBILITY_CHOICES = [
         (PRIVATE, "Only me"),
         (FRIENDS, "All my friends"),
         (SELECTED, "Selected friends"),
     ]
 
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="events", on_delete=models.CASCADE)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="events",
+        on_delete=models.CASCADE
+    )
+
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     location = models.CharField(max_length=200, blank=True)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
-    visibility = models.CharField(max_length=10, choices=VISIBILITY_CHOICES, default=FRIENDS)
-    shared_with = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="shared_events", blank=True)
+
+    visibility = models.CharField(
+        max_length=10,
+        choices=VISIBILITY_CHOICES,
+        default=FRIENDS
+    )
+
+    shared_with = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="shared_events",
+        blank=True
+    )
 
     objects = EventQuerySet.as_manager()
 
@@ -50,8 +75,17 @@ class Event(models.Model):
 
 
 class Comment(models.Model):
-    event = models.ForeignKey(Event, related_name="comments", on_delete=models.CASCADE)
-    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    event = models.ForeignKey(
+        Event,
+        related_name="comments",
+        on_delete=models.CASCADE
+    )
+
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
+
     text = models.TextField(max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -60,3 +94,4 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"{self.author} on {self.event}"
+

@@ -11,4 +11,5 @@ urlpatterns = [
     path("events/<int:pk>/edit/", views.event_edit, name="event_edit"),
     path("events/<int:pk>/delete/", views.event_delete, name="event_delete"),
     path("events/<int:pk>/comments/", views.comments_since, name="comments_since"),
+    
 ]

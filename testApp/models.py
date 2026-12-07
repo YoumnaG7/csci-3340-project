@@ -1,6 +1,7 @@
 
 from django.db import models
 from django.conf import settings
+from django.db.models import Q
 
 
 class FriendRequest(models.Model):
@@ -42,7 +43,29 @@ class FriendRequest(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.sender} sent a friend request to {self.receiver} with status {self.status}"
+        return (
+            f"{self.sender} sent a friend request to "
+            f"{self.receiver} with status {self.status}"
+        )
+
+
+def friend_ids(user):
+    """Return the IDs of users who are accepted friends of this user."""
+
+    rows = (
+        FriendRequest.objects.filter(status=FriendRequest.ACCEPTED)
+        .filter(Q(sender=user) | Q(receiver=user))
+        .values_list("sender_id", "receiver_id")
+    )
+
+    ids = set()
+
+    for sender_id, receiver_id in rows:
+        ids.add(
+            receiver_id if sender_id == user.id else sender_id
+        )
+
+    return ids
 
 
 class Notification(models.Model):
@@ -79,4 +102,7 @@ class Notification(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Notification for {self.recipient}: {self.notification_type}"
+        return (
+            f"Notification for {self.recipient}: "
+            f"{self.notification_type}"
+        )

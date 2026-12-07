@@ -20,7 +20,9 @@
             --radius: 16px;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -35,6 +37,7 @@
             text-decoration: none;
         }
 
+        /* Navigation */
         .site-header {
             position: sticky;
             top: 0;
@@ -53,7 +56,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            height: 68px;
+            min-height: 68px;
             gap: 24px;
         }
 
@@ -64,6 +67,7 @@
             font-size: 1.3rem;
             font-weight: 600;
             color: var(--green-900);
+            flex-shrink: 0;
         }
 
         .brand-mark {
@@ -80,33 +84,47 @@
         .site-nav {
             display: flex;
             align-items: center;
-            gap: 28px;
+            gap: 22px;
             font-size: .92rem;
             color: var(--muted);
         }
-        .logout-form {
-         margin: 0;
-        }
-        .logout-button {
-        background: var(--green-900);
-        color: white;
-        border: none;
-        border-radius: 9px;
-        padding: 9px 15px;
-        font-size: .9rem;
-        font-family: inherit;
-        font-weight: 600;
-        cursor: pointer;
+
+        .site-nav a {
+            transition: color .2s;
+            white-space: nowrap;
         }
 
-        .logout-button:hover {
-        background: var(--green-700);
-        }
-
-        .site-nav a:hover {
+        .site-nav a:hover,
+        .site-nav a.active {
             color: var(--green-900);
         }
 
+        .site-nav a.active {
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            background: var(--green-900);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 9px 15px;
+            font-size: .9rem;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .logout-button:hover {
+            background: var(--green-700);
+        }
+
+        /* Main content */
         main {
             max-width: 750px;
             margin: 55px auto;
@@ -134,6 +152,7 @@
             box-shadow: 0 5px 18px rgba(31, 74, 56, 0.05);
         }
 
+        /* Friends */
         .friend {
             display: flex;
             align-items: center;
@@ -165,6 +184,11 @@
             font-size: 1rem;
         }
 
+        .username:hover {
+            color: var(--green-700);
+            text-decoration: underline;
+        }
+
         .remove-form {
             margin-left: auto;
         }
@@ -190,6 +214,7 @@
             color: var(--muted);
         }
 
+        /* Messages */
         .messages {
             margin-bottom: 18px;
         }
@@ -202,49 +227,109 @@
             margin-bottom: 8px;
         }
 
+        /* Responsive navigation */
         @media (max-width: 960px) {
-            .site-nav { gap: 18px; }
+            .header-inner {
+                flex-wrap: wrap;
+                padding: 14px 0;
+            }
+
+            .site-nav {
+                flex-wrap: wrap;
+                gap: 14px;
+            }
         }
 
         @media (max-width: 520px) {
-            .header-inner { gap: 12px; }
-            .site-nav { gap: 12px; font-size: .8rem; }
-            .brand { font-size: 1.1rem; }
-            main { margin-top: 35px; }
-            .card { padding: 18px; }
-            .remove-button { padding: 8px 10px; }
+            .header-inner {
+                gap: 12px;
+            }
+
+            .site-nav {
+                gap: 12px;
+                font-size: .8rem;
+            }
+
+            .brand {
+                font-size: 1.1rem;
+            }
+
+            main {
+                margin-top: 35px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .friend {
+                flex-wrap: wrap;
+            }
+
+            .remove-button {
+                padding: 8px 10px;
+            }
         }
     </style>
 </head>
 
 <body>
 
+    {% with current=request.resolver_match.url_name %}
     <header class="site-header">
         <div class="wrap header-inner">
 
-            <a href="/" class="brand" aria-label="Sharetime home">
+            <a href="{% url 'home' %}" class="brand" aria-label="Sharetime home">
                 <span class="brand-mark" aria-hidden="true">S</span>
                 sharetime
             </a>
 
             <nav class="site-nav" aria-label="Main navigation">
-                <a href="/">Home</a>
-                <a href="/friends/search/">Find Friends</a>
-                <a href="/friends/requests/">Requests</a>
-                <a href="{% url 'notifications' %}">Notifications</a>
+
+                <a href="{% url 'home' %}">
+                    Home
+                </a>
+
+                <a href="{% url 'my_schedule' %}">
+                    My Schedule
+                </a>
+
+                <a href="{% url 'feed' %}">
+                    Friends' Schedules
+                </a>
+
+                <a href="{% url 'friends_list' %}"
+                   {% if current == 'friends_list' %}class="active"{% endif %}>
+                    My Friends
+                </a>
+
+                <a href="{% url 'search_users' %}">
+                    Find Friends
+                </a>
+
+                <a href="{% url 'incoming_requests' %}">
+                    Requests
+                </a>
+
+                <a href="{% url 'profile' %}">
+                    Profile
+                </a>
 
                 <form method="POST" action="{% url 'logout' %}" class="logout-form">
-                  {% csrf_token %}
-                  <button type="submit" class="logout-button">
-                      Log Out
-                  </button>
-                 </form>
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">
+                        Log Out
+                    </button>
+                </form>
+
             </nav>
 
         </div>
     </header>
+    {% endwith %}
 
     <main>
+
         <h1>My Friends</h1>
 
         <p class="subtitle">
@@ -254,7 +339,9 @@
         {% if messages %}
             <div class="messages">
                 {% for message in messages %}
-                    <div class="message">{{ message }}</div>
+                    <div class="message">
+                        {{ message }}
+                    </div>
                 {% endfor %}
             </div>
         {% endif %}
@@ -271,9 +358,13 @@
                             {{ friend.username|first|upper }}
                         </div>
 
-                        <span class="username">
+                        <a
+                            class="username"
+                            href="{% url 'user_schedule' username=friend.username %}"
+                            title="View {{ friend.username }}'s schedule"
+                        >
                             {{ friend.username }}
-                        </span>
+                        </a>
 
                         <form
                             class="remove-form"
@@ -282,6 +373,7 @@
                             onsubmit="return confirm('Are you sure you want to remove {{ friend.username|escapejs }} from your friends?');"
                         >
                             {% csrf_token %}
+
                             <button type="submit" class="remove-button">
                                 Remove Friend
                             </button>
@@ -301,6 +393,7 @@
             {% endif %}
 
         </section>
+
     </main>
 
 </body>
