@@ -12,7 +12,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from .models import FriendRequest
+from .models import FriendRequest, Notification
 from django.db.models import Q
 
 # Create your views here.
@@ -35,6 +35,7 @@ def search_users(request):
         "query": query,
         "users": users,
     })
+
 
 @login_required
 @require_POST
@@ -60,7 +61,7 @@ def send_friend_request(request, user_id):
         receiver=request.user,
         status=FriendRequest.PENDING
     ).exists():
-        messages.info(request, "This user has already sent you a friend reauest.")
+        messages.info(request, "This user has already sent you a friend request.")
 
     elif FriendRequest.objects.filter(
         sender=request.user,
@@ -74,9 +75,17 @@ def send_friend_request(request, user_id):
             sender=request.user,
             receiver=receiver
         )
+
+        Notification.objects.create(
+            recipient=receiver,
+            actor=request.user,
+            notification_type=Notification.FRIEND_REQUEST
+        )
+
         messages.success(request, "Friend request sent!")
 
     return redirect("search_users")
+
 
 @login_required
 def incoming_requests(request):
@@ -88,6 +97,7 @@ def incoming_requests(request):
     return render(request, "testApp/incoming_requests.html", {
         "requests": requests
     })
+
 
 @login_required
 @require_POST
@@ -102,7 +112,30 @@ def accept_friend_request(request, request_id):
     friend_request.status = FriendRequest.ACCEPTED
     friend_request.save()
 
+    Notification.objects.create(
+        recipient=friend_request.sender,
+        actor=request.user,
+        notification_type=Notification.FRIEND_REQUEST_ACCEPTED
+    )
+
     messages.success(request, "Friend request accepted!")
+
+    return redirect("incoming_requests")
+
+
+@login_required
+@require_POST
+def decline_friend_request(request, request_id):
+    friend_request = get_object_or_404(
+        FriendRequest,
+        id=request_id,
+        receiver=request.user,
+        status=FriendRequest.PENDING
+    )
+
+    friend_request.delete()
+
+    messages.info(request, "Friend request declined.")
 
     return redirect("incoming_requests")
 
@@ -141,3 +174,15 @@ def remove_friend(request, user_id):
     messages.success(request, "Friend removed successfully!")
 
     return redirect("friends_list")
+
+
+@login_required
+def notifications(request):
+    user_notifications = Notification.objects.filter(
+        recipient=request.user
+    ).select_related("actor").order_by("-created_at")
+
+    return render(request, "testApp/notifications.html", {
+        "notifications": user_notifications
+    })
+

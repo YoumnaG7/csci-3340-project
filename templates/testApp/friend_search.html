@@ -252,6 +252,7 @@
                 <a href="/">Home</a>
                 <a href="/friends/list/">My Friends</a>
                 <a href="/friends/requests/">Requests</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
 
                 <form method="POST" action="{% url 'logout' %}" class="logout-form">
                     {% csrf_token %}
