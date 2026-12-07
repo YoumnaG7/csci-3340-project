@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-#from friends.models import Friendship
+from testApp.models import FriendRequest
 
 from .models import Event
 
@@ -18,8 +18,8 @@ class VisibilityTests(TestCase):
         self.bob = User.objects.create_user("bob", password="pw")      # accepted friend
         self.carol = User.objects.create_user("carol", password="pw")  # pending only
         self.dave = User.objects.create_user("dave", password="pw")    # stranger
-       # Friendship.objects.create(from_user=self.bob, to_user=self.alice, status="accepted")
-      #  Friendship.objects.create(from_user=self.carol, to_user=self.alice, status="pending")
+        FriendRequest.objects.create(from_user=self.bob, to_user=self.alice, status="accepted")
+        FriendRequest.objects.create(from_user=self.carol, to_user=self.alice, status="pending")
 
     def make(self, visibility, shared=()):
         now = timezone.now()
